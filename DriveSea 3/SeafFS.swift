@@ -16,7 +16,7 @@ final class SeafFS: NSObject {
 	// repoIndex["My Libraries/Repo_Name"] → repo uuid
 	
 	// Path → Entries under the path
-	private var dirCache: [String: (loadedAt: Date, items: [String])] = [:]
+	private var dirCache: [String: (oid: String?, loadedAt: Date, items: [String])] = [:]
 	// dirCache["My Libraries/PrivateLib"] → ["12315", "Books", "CodeLib", ...]
 	
 	// Path to file → File attributes
@@ -116,13 +116,13 @@ final class SeafFS: NSObject {
 											permission: library.permission)
 		}
 		// Directories list under the repo folder
-		dirCache[groupName] = (loadedAt: Date(), items: repoNames)
+		dirCache[groupName] = (oid: nil, loadedAt: Date(), items: repoNames)
 		lock.unlock()
 		
 		try? volume?.invalidateItem(atPath: groupName)
 	}
 	
-	private func storeEntries (_ entries: [DirInfo], at path: String) {
+	private func storeEntries (_ entries: [DirInfo], at path: String, oid: String?) {
 		var entryNames: [String] = []
 		
 		lock.lock()
@@ -130,7 +130,7 @@ final class SeafFS: NSObject {
 			entryNames.append(entry.name)
 			entryCache[fullPath(of: entry.name, under: path)] = entry
 		}
-		dirCache[path] = (loadedAt: Date(), items: entryNames)
+		dirCache[path] = (oid: oid, loadedAt: Date(), items: entryNames)
 		lock.unlock()
 		
 		try? volume?.invalidateItem(atPath: path)
@@ -185,13 +185,23 @@ final class SeafFS: NSObject {
 			return
 		}
 		
-		NetworkAPI.ListDirs(for: target.repositoryID, path: target.innerPath, credential: credential) { [weak self] result in
+		lock.lock()
+		let cachedOid = dirCache[path]?.oid
+		lock.unlock()
+		
+		NetworkAPI.ListDirs(for: target.repositoryID, path: target.innerPath, oid: cachedOid, credential: credential) {
+			[weak self] result in
 			guard let self else { return }
 			defer { self.finishLoading(path) }
 			
 			switch result {
 			case .success(let entries):
-				self.storeEntries(entries, at: path)
+				switch entries{
+				case .entries(let oid, let dirList):
+					self.storeEntries(dirList, at: path, oid: oid)
+				case.unchanged:
+					self.dirCache[path]?.loadedAt = Date()
+				}
 			case.failure(let error):
 				NSLog("[DriveSea] listDirectories %@ failed: %@", path, String(describing: error))
 			}

@@ -59,13 +59,20 @@ class LoginViewModel: ObservableObject {
 	}
 	
 	private func fetchDirs(for repoUUID: String, path: String, credential: String) {
-		NetworkAPI.ListDirs(for: repoUUID, path: path, credential: credential) { [weak self] result in
+		NetworkAPI.ListDirs(for: repoUUID, path: path, oid: nil, credential: credential) { [weak self] result in
 			guard let self = self else { return }
 			switch result {
 			case .success(let dirList):
-				self.loginStatus = String(format: NSLocalizedString("Login_Success_Message", comment: ""),
-										   NSLocalizedString("Login_Success", comment: ""),
-										  "Dirs: \(dirList.count)")
+				switch dirList {
+				case .entries(_, let dirList):
+					self.loginStatus = String(format: NSLocalizedString("Login_Success_Message", comment: ""),
+											  NSLocalizedString("Login_Success", comment: ""),
+											  "Dirs: \(dirList.count)")
+				case .unchanged(let oid):
+					self.loginStatus = String(format: NSLocalizedString("Login_Success_Message", comment: ""),
+											  NSLocalizedString("Login_Success", comment: ""),
+											  "ObjectID:", oid ?? "nil oid")
+				}
 			case .failure(let error):
 				displayLoginError(error)
 			}

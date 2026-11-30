@@ -11,6 +11,10 @@ import Alamofire
 typealias NetworkRequestResult = Result<Data, Error>
 typealias NetworkRequestCompletion = (NetworkRequestResult) -> Void
 
+// DirFetch result is a tuple containing oid and data when success
+typealias DirFectchRequestResult = Result<(oid: String?, data: Data), Error>
+typealias DirFetchCompletion = (DirFectchRequestResult) -> Void
+
 private let baseURL = "http://192.168.0.200:8000/api2/"
 private let getToken = "auth-token/"
 private let getLibraries = "repos/"
@@ -64,9 +68,10 @@ class NetworkManager {
 	}
 	
 	@discardableResult
-	func listDirs (for repoUUID: String, path: String, credential: String, completion: @escaping NetworkRequestCompletion) -> DataRequest {
+	func listDirs (for repoUUID: String, path: String, oid: String?, credential: String, completion: @escaping DirFetchCompletion) -> DataRequest {
 		let url = baseURL + getLibraries + repoUUID + "/" + getDirs
-		let parameters = ["p": path]
+		var parameters = ["p": path]
+		if let oid { parameters["oid"] = oid }
 		let headers = ConstructHeader(for: credential)
 		
 		return AF.request(url,
@@ -75,9 +80,14 @@ class NetworkManager {
 						  encoding: URLEncoding.queryString,
 						  headers: headers)
 			.validate() // Automatically checks HTTP response status codes
-			.responseDecodable(of: DirList.self) { [weak self] response in
+			.responseData { [weak self] response in
 				guard let self = self else { return }
-				self.APISuccessCheck(response, completion: completion)
+				switch response.result {
+				case .success(let data):
+					completion(.success((response.response?.value(forHTTPHeaderField: "oid"), data)))
+				case .failure(let error): 
+					completion(HandleNetConnectError(error))
+				}
 		}
 	}
 	
@@ -98,7 +108,7 @@ class NetworkManager {
 	}
 	
 	//MARK: - Return specific network error type with localized description
-	private func HandleNetConnectError(_ error: AFError) -> NetworkRequestResult {
+	private func HandleNetConnectError<T>(_ error: AFError) -> Result<T, Error> {
 		let userInfo: [String: String]
 		let domain = "com.drivesea.network"
 		let errMsg = NSLocalizedDescriptionKey

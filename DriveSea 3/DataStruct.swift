@@ -85,5 +85,10 @@ struct DirInfo: Decodable {
 	let permission: String? // P4 写权限判断用
 }
 
+enum DirFetchResult {
+	case unchanged(oid: String?)
+	case entries(oid: String?, dirList: DirList)
+}
+
 typealias LibraryList = [LibraryInfo]
 typealias DirList = [DirInfo]
