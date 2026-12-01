@@ -41,6 +41,13 @@ class NetworkAPI{
 		}
 	}
 	
+	static func FileDownloadLink(for repoUUID: String, path: String, credential: String,
+								 completion: @escaping (Result<URL, Error>) -> Void) {
+		NetworkManager.shared.fileDownloadLink(for: repoUUID, path: path, credential: credential) { result in
+			HandleResult(result, completion: completion)
+		}
+	}
+	
 	private static func HandleResult <T: Decodable>(_ result: NetworkRequestResult, completion: @escaping DecodedResultHandler<T>) {
 		switch result{
 		case let .success(data):

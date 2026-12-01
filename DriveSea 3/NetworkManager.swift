@@ -19,6 +19,7 @@ private let baseURL = "http://192.168.0.200:8000/api2/"
 private let getToken = "auth-token/"
 private let getLibraries = "repos/"
 private let getDirs = "dir/"
+private let getFile = "file/"
 
 class NetworkManager {
 	//MARK: - Create Shared Instance
@@ -91,6 +92,49 @@ class NetworkManager {
 		}
 	}
 	
+	@discardableResult
+	func fileDownloadLink (for repoUUID: String, path: String, credential: String,
+						   completion: @escaping NetworkRequestCompletion) -> DataRequest {
+		let url = baseURL + getLibraries + repoUUID + "/" + getFile
+		let parameters: [String: Any] = ["p": path, "reuse": 1]
+		let headers = ConstructHeader(for: credential)
+		
+		return AF.request(url,
+						  method: .get,
+						  parameters: parameters,
+						  encoding: URLEncoding.queryString,
+						  headers: headers)
+			.validate()
+			.responseDecodable(of: String.self) { [weak self] response in
+				guard let self = self else { return }
+				self.APISuccessCheck(response, completion: completion)
+			}
+	}
+	
+	@discardableResult
+	func downloadChunk (_ url: URL, range: ClosedRange<Int64>,
+						completion: @escaping NetworkRequestCompletion) -> DataRequest {
+		return AF.request(url,
+						  headers: ["Range": "bytes=\(range.lowerBound)-\(range.upperBound)"])
+			.validate()
+			.responseData { [weak self] response in
+				guard let self = self else { return }
+				switch response.result {
+				case .success(_):
+					let status = response.response?.statusCode ?? 0
+					if status == 206 {
+						let data = response.data
+						completion(.success(data!))
+					} else {
+						let error = AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: status))
+						completion(self.HandleNetConnectError(error))
+					}
+				case .failure(let error):
+					completion(self.HandleNetConnectError(error))
+				}
+			}
+	}
+	
 	//MARK: - Header former
 	private func ConstructHeader (for credential: String) -> HTTPHeaders {
 		return ["Authorization": "Token \(credential)", "Accept": "application/json"]
@@ -102,7 +146,7 @@ class NetworkManager {
 		case .success(_):
 			let data = response.data
 			completion(.success(data!))
-			
+		// TODO: There is a second-time decode, try to rewrite
 		case let .failure(error): completion(HandleNetConnectError(error))
 		}
 	}
