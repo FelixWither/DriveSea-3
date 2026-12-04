@@ -291,4 +291,24 @@ final class SeafFS: NSObject {
 		attrs[FileAttributeKey(rawValue: kGMUserFileSystemVolumeNameKey)] = "DriveSea"
 		return attrs
 	}
+	
+	override func openFile(atPath path: String!, mode: Int32, userData: AutoreleasingUnsafeMutablePointer<AnyObject?>!) throws {
+		guard mode & (O_WRONLY | O_RDWR) == 0 else { throw NSError(posixErrorCode: EROFS) }
+		// Read-only in Phase 2
+		
+		let key = normalizeKey(path)
+		lock.lock()
+		let info = entryCache[key]
+		lock.unlock()
+		guard let info, let target = resolveRepository(for: key) else {
+			throw NSError(posixErrorCode: ENOENT)
+		}
+		
+		let entry = fileCache.entry(repoID: target.repositoryID, serverPath: target.innerPath, fileID: info.id, size: info.size ?? 0)
+		let fd = open(fileCache.cachePath(repoID: entry.repoID, serverPath: entry.serverPath), O_RDWR | O_CREAT, 0o644)
+		guard fd >= 0 else { throw NSError(posixErrorCode: errno) }
+		// FUSE will pass us a userData pointer for storing data we need
+		// pass it a context, we can access in other places have userData pointer
+		userData.pointee = FileCache.FileHandleContext(entry: entry, fd: fd)
+	}
 }

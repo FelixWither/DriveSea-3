@@ -28,6 +28,16 @@ final class FileCache {
 		}
 	}
 	
+	final class FileHandleContext {
+		let entry: FileCache.Entry
+		let fd: Int32
+		
+		init(entry: FileCache.Entry, fd: Int32) {
+			self.entry = entry
+			self.fd = fd
+		}
+	}
+	
 	private let lock = NSLock()
 	private var entries: [String: Entry] = [:]
 	// fileID: Entry info
