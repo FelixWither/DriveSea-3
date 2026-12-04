@@ -9,6 +9,7 @@ import Foundation
 
 final class FileCache {
 	final class Entry {
+		let key: String
 		let repoID: String
 		let serverPath: String
 		let fileID: String
@@ -20,6 +21,7 @@ final class FileCache {
 		init(repoID: String, serverPath: String, fileID: String, size: Int64) {
 			self.repoID = repoID
 			self.serverPath = serverPath
+			self.key = repoID + "/" + serverPath
 			self.fileID = fileID
 			self.size = size
 			self.isComplete = (size == 0)
@@ -37,10 +39,15 @@ final class FileCache {
 		self.root = root
 	}
 	
-	func cachePath(repoID: String, fileID: String) -> String {
-		root.appendingPathComponent(repoID)
-			.appendingPathComponent(fileID)
-			.path
+	func cachePath(repoID: String, serverPath: String) -> String {
+		let components = serverPath.split(separator: "/").map(String.init)
+		let safe = components.map { part in
+			part.replacingOccurrences(of: ":", with: "_")
+		}
+		
+		return safe.reduce(root.appendingPathComponent(repoID)) { accmulated, part in
+			accmulated.appendingPathComponent(part)
+		}.path
 	}
 	
 	// Make sure the path to entry is there
@@ -49,27 +56,34 @@ final class FileCache {
 	func entry(repoID: String, serverPath: String, fileID: String, size: Int64) -> Entry {
 		lock.lock(); defer { lock.unlock() }
 		
-		if let existing = entries[fileID] { return existing }
 		let entry = Entry(repoID: repoID, serverPath: serverPath, fileID: fileID, size: size)
-		entries[fileID] = entry
-		try? FileManager.default.createDirectory(
-			at: root.appendingPathComponent(repoID), withIntermediateDirectories: true)
+		if let existing = entries[entry.key] {
+			existing.lastAccess = Date()
+			return existing
+		}
+		
+		entries[entry.key] = entry
+		
+		let parent = (cachePath(repoID: repoID, serverPath: serverPath) as NSString).deletingLastPathComponent
+		try? FileManager.default.createDirectory(atPath: parent, withIntermediateDirectories: true)
 		return entry
 	}
 	
-	func markAccessed(_ fileID: String) {
-		lock.lock(); entries[fileID]?.lastAccess = Date(); lock.unlock()
+	func markAccessed(_ entry: Entry) {
+		lock.lock()
+		entries[entry.key]?.lastAccess = Date()
+		lock.unlock()
 	}
 	
-	func downloadedBytes(_ fileID: String) -> (downloaded: Int64, complete: Bool) {
+	func downloadedBytes(_ entry: Entry) -> (downloaded: Int64, complete: Bool) {
 		lock.lock(); defer { lock.unlock() }
-		guard let entry = entries[fileID] else { return (0, false) }
+		guard let entry = entries[entry.key] else { return (0, false) }
 		return (entry.downloaded, entry.isComplete)
 	}
 	
-	func addToDownloaded(fileID: String, bytes: Int64) {
+	func addToDownloaded(_ entry: Entry, bytes: Int64) {
 		lock.lock()
-		if let entry = entries[fileID] {
+		if let entry = entries[entry.key] {
 			entry.downloaded = max(entry.downloaded, bytes)
 			if entry.downloaded >= entry.size { 
 				entry.isComplete = true
@@ -80,16 +94,16 @@ final class FileCache {
 	
 	func ensureDownloaded(_ entry: Entry, token: String) {
 		lock.lock()
-		guard !entry.isComplete, !downloading.contains(entry.fileID) else {
+		guard !entry.isComplete, !downloading.contains(entry.key) else {
 			lock.unlock(); return
 		}
 		
-		downloading.insert(entry.fileID)
+		downloading.insert(entry.key)
 		lock.unlock()
 		
 		FileDownloader.download(entry: entry, cache: self, token: token) {
 			self.lock.lock()
-			self.downloading.remove(entry.fileID)
+			self.downloading.remove(entry.key)
 			self.lock.unlock()
 		}
 	}
