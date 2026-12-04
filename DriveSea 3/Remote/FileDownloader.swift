@@ -26,7 +26,7 @@ final class FileDownloader {
 	
 	private static func fetchChunks(entry: FileCache.Entry, cache: FileCache, url: URL,
 									finished: @escaping () -> Void) {
-		let (start, _) = cache.downloadedBytes(entry.fileID)
+		let (start, _) = cache.downloadedBytes(entry)
 		guard start < entry.size else { finished(); return }
 		
 		let end = min(start + chunkSize, entry.size) - 1
@@ -34,7 +34,7 @@ final class FileDownloader {
 		NetworkManager.shared.downloadChunk(url, range: start...end) { result in
 			switch result{
 			case .success(let data):
-				let path = cache.cachePath(repoID: entry.repoID, fileID: entry.fileID)
+				let path = cache.cachePath(repoID: entry.repoID, serverPath: entry.serverPath)
 				let fd = open (path, O_WRONLY | O_CREAT, 0o644)
 				guard fd >= 0 else {
 					NSLog("[DriveSea] open cache file failed: %s", strerror(errno))
@@ -54,7 +54,7 @@ final class FileDownloader {
 					return
 				}
 				
-				cache.addToDownloaded(fileID: entry.fileID, bytes: start + Int64(data.count))
+				cache.addToDownloaded(entry, bytes: start + Int64(data.count))
 				fetchChunks(entry: entry, cache: cache, url: url, finished: finished)
 				
 			case .failure(let error):

@@ -41,6 +41,8 @@ final class SeafFS: NSObject {
 	}
 	
 	private static let cacheLifetime: TimeInterval = 30
+	private let fileCache = FileCache(root: URL(filePath: "/Volumes/RamDisk/DriveseaCache"))
+	// TODO: Replace this with adjustable root folder
 	
 	// MARK: - Private helper functions
 	private func normalizeKey(_ path: String?) -> String {
