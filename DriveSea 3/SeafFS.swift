@@ -311,4 +311,36 @@ final class SeafFS: NSObject {
 		// pass it a context, we can access in other places have userData pointer
 		userData.pointee = FileCache.FileHandleContext(entry: entry, fd: fd)
 	}
+	
+	override func readFile(atPath path: String!, userData: Any!, buffer: UnsafeMutablePointer<Int8>!, size: Int, offset: off_t, error: NSErrorPointer) -> Int32 {
+		guard let ctx = userData as? FileCache.FileHandleContext else {
+			error?.pointee = NSError(posixErrorCode: EBADF)
+			return -1
+		}
+		
+		fileCache.ensureDownloaded(ctx.entry, token: SessionStore.shared.token ?? "")
+		
+		// offset: read offset, size: read how much size
+		var isReady: Bool { ctx.entry.isComplete ||
+			(offset + Int64(size)) <= fileCache.downloadedBytes(ctx.entry).downloaded }
+		let deadline = Date().addingTimeInterval(5)
+		
+		while !isReady && Date() < deadline {
+			usleep(100_000)
+		}
+		
+		guard isReady else {
+			error?.pointee = NSError(posixErrorCode: EIO)
+			return -1
+		}
+		
+		let readBytes = pread(ctx.fd, buffer, size, offset)
+		
+		guard readBytes >= 0 else {
+			error?.pointee = NSError(posixErrorCode: errno)
+			return -1
+		}
+		
+		return Int32(readBytes)
+	}
 }
