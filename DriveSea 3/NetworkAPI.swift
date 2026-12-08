@@ -48,6 +48,12 @@ class NetworkAPI{
 		}
 	}
 	
+	static func AccountSpace(credential: String, completion: @escaping (Result<AccountSpace, Error>) -> Void) {
+		NetworkManager.shared.accountSpace(credential: credential) { result in
+			HandleResult(result, completion: completion)
+		}
+	}
+	
 	private static func HandleResult <T: Decodable>(_ result: NetworkRequestResult, completion: @escaping DecodedResultHandler<T>) {
 		switch result{
 		case let .success(data):

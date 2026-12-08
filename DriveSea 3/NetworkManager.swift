@@ -20,6 +20,7 @@ private let getToken = "auth-token/"
 private let getLibraries = "repos/"
 private let getDirs = "dir/"
 private let getFile = "file/"
+private let accountInfo = "account/info/"
 
 class NetworkManager {
 	//MARK: - Create Shared Instance
@@ -90,6 +91,20 @@ class NetworkManager {
 					completion(HandleNetConnectError(error))
 				}
 		}
+	}
+	
+	@discardableResult
+	func accountSpace (credential: String, completion: @escaping NetworkRequestCompletion) -> DataRequest{
+		let url = baseURL + accountInfo
+		let headers = ConstructHeader(for: credential)
+		return AF.request(url,
+						  method: .get,
+						  headers: headers)
+			.validate()
+			.responseDecodable(of: AccountSpace.self) { [weak self] response in
+				guard let self = self else { return }
+				self.APISuccessCheck(response, completion: completion)
+			}
 	}
 	
 	@discardableResult

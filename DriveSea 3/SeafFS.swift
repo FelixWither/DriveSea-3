@@ -9,6 +9,7 @@ import Foundation
 
 final class SeafFS: NSObject {
 	private let lock = NSLock()
+	private var spaceTimer: DispatchSourceTimer?
 	
 	// MARK: - 3-Tier TOC caching
 	// Repo name → Repo UUID
@@ -93,6 +94,18 @@ final class SeafFS: NSObject {
 		attrs[FileAttributeKey.size] = NSNumber(value: entry.size ?? 0)
 		attrs[FileAttributeKey.modificationDate] = Date(timeIntervalSince1970: TimeInterval(entry.mtime ?? 0))
 		return attrs
+	}
+	
+	private func fetchAccountSpace() {
+		guard let credential = SessionStore.shared.token else { return }
+		NetworkAPI.AccountSpace(credential: credential) { result in
+			switch result {
+			case .success(let space):
+				SessionStore.shared.accountSpace = space
+			case .failure(let failure):
+				NSLog("[DriveSea] Failed to get free space on Seafile, reason: %@", String(describing: failure))
+			}
+		}
 	}
 	
 	//MARK: - Storing libraries, entries
@@ -212,6 +225,20 @@ final class SeafFS: NSObject {
 	
 	// MARK: - Overriding FS operations
 	
+	override func willMount() {
+		fetchAccountSpace()
+		let timer = DispatchSource.makeTimerSource(queue: .main)
+		timer.schedule(deadline: .now() + 60, repeating: 60)
+		timer.setEventHandler { [weak self] in self?.fetchAccountSpace() }
+		timer.resume()
+		spaceTimer = timer
+	}
+	
+	override func willUnmount() {
+		spaceTimer?.cancel()
+		spaceTimer = nil
+	}
+	
 	override func attributesOfItem(atPath path: String!, userData: Any!) throws -> [AnyHashable: Any] {
 		let path = normalizeKey(path)
 		if isSystemProbe(path) { throw NSError(posixErrorCode: ENOENT) }
@@ -286,9 +313,15 @@ final class SeafFS: NSObject {
 
 	override func attributesOfFileSystem(forPath path: String!) throws -> [AnyHashable: Any] {
 		var attrs: [AnyHashable: Any] = [:]
-		attrs[FileAttributeKey.systemSize] = NSNumber(value: 1 << 30)       // 1 GB 占位
-		attrs[FileAttributeKey.systemFreeSize] = NSNumber(value: 1 << 30)
 		attrs[FileAttributeKey(rawValue: kGMUserFileSystemVolumeNameKey)] = "DriveSea"
+		guard let accountSpace = SessionStore.shared.accountSpace else {
+			attrs[FileAttributeKey.systemSize] = NSNumber(value: 1 << 30)       // 1 GB 占位
+			attrs[FileAttributeKey.systemFreeSize] = NSNumber(value: 1 << 30)
+			return attrs
+		}
+		let total = accountSpace.total > 0 ? accountSpace.total : (1 << 40)
+		attrs[FileAttributeKey.systemSize] = NSNumber(value: total)
+		attrs[FileAttributeKey.systemFreeSize] = NSNumber(value: max(0, total - accountSpace.usage))
 		return attrs
 	}
 	

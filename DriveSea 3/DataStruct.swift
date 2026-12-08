@@ -16,6 +16,11 @@ struct AuthResponse: Codable {
 	let token: String
 }
 
+struct AccountSpace: Decodable {
+	let total: Int64
+	let usage: Int64
+}
+
 struct LibraryInfo: Codable {
 	let ownerContactEmail: String
 	let ownerName: String

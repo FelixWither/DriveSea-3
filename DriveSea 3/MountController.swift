@@ -17,18 +17,27 @@ final class MountController {
 		NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
 											   object: nil,
 											   queue: .main,
-											   using: {_ in MountController.shared.unmount()})
+											   using: { _ in MountController.shared.unmount()})
 		
 		// Unmount is asynchronous: pending FUSE requests are still dispatched to
 		// the delegate while the loop is winding down, so release lazily here.
 		
 		NotificationCenter.default.addObserver(forName: Notification.Name(kGMUserFileSystemDidUnmount),
 											   object: nil,
-											   queue: .main) {_ in
+											   queue: .main) { _ in
 													self.volume = nil
 													self.fs = nil
 													NSLog("[DriveSea] unmount finished, references released")
 											}
+		
+		NotificationCenter.default.addObserver(forName: Notification.Name(kGMUserFileSystemMountFailed),
+											   object: nil,
+											   queue: .main) { [self] note in
+								self.fs?.willUnmount()
+								self.volume = nil
+								self.fs = nil
+								NSLog("[DriveSea] mount failed: %@", String(describing: note.userInfo))
+		}
 		
 	}
 	

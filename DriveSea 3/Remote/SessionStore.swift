@@ -10,4 +10,5 @@ import Foundation
 final class SessionStore {
 	static let shared = SessionStore()
 	var token: String?
+	var accountSpace: AccountSpace?
 }
