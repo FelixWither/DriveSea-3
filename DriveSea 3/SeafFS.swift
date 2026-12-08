@@ -343,4 +343,14 @@ final class SeafFS: NSObject {
 		
 		return Int32(readBytes)
 	}
+	
+	override func releaseFile(atPath path: String!, userData: Any!) {
+		guard let ctx = userData as? FileCache.FileHandleContext else {
+			return
+		}
+		
+		fileCache.markAccessed(ctx.entry)
+		
+		close(ctx.fd)
+	}
 }
