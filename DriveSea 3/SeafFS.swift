@@ -215,7 +215,9 @@ final class SeafFS: NSObject {
 				case .entries(let oid, let dirList):
 					self.storeEntries(dirList, at: path, oid: oid)
 				case.unchanged:
+					lock.lock()
 					self.dirCache[path]?.loadedAt = Date()
+					lock.unlock()
 				}
 			case.failure(let error):
 				NSLog("[DriveSea] listDirectories %@ failed: %@", path, String(describing: error))
