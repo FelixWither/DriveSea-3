@@ -40,7 +40,7 @@ struct DriveSea_3App: App {
 		}
 		.commands{
 			CommandMenu("DriveSea"){
-				Button("挂载卷") {MountController.shared.mount(at: "/Volumes/Ramdisk/test")}
+				Button("挂载卷") {MountController.shared.mount(at: "/Volumes/Ramdisk/DriveSea")}
 					.keyboardShortcut("m", modifiers: [.command, .shift])
 				Button("卸载卷") {MountController.shared.unmount()}
 					.keyboardShortcut("u", modifiers: [.command, .shift])

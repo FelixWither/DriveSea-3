@@ -1,1 +1,7 @@
 /Build/
+# Xcode 个人用户数据（每个开发者不同）
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
