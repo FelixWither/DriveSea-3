@@ -424,9 +424,4 @@ final class SeafFS: NSObject {
 		return Data(state.utf8)
 	}
 	
-	override func setExtendedAttribute(_ name: String!, ofItemAtPath path: String!,
-									   value: Data!, position: off_t, options: Int32) throws {
-		if name == "com.apple.FinderInfo" { return }     // 吞掉，不报错
-		throw NSError(posixErrorCode: ENOTSUP)
-	}
 }
