@@ -54,7 +54,7 @@ final class MountController {
 		let vol = GMUserFileSystem(delegate: fs, isThreadSafe: true)
 		// ObjC: -mountAtPath:withOptions:shouldForeground:detachNewThread:
 		vol.mount(atPath: path,
-				  withOptions: ["volname=DriveSea", "local", "auto_xattr", "debug"],
+				  withOptions: ["volname=DriveSea", "local", "debug"],
 				  shouldForeground: true,
 				  detachNewThread: true)
 		

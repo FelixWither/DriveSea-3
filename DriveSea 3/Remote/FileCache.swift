@@ -43,6 +43,7 @@ final class FileCache {
 	// fileID: Entry info
 	private var downloading: Set<String> = []
 	// The set of paths of downloading items
+	private var downloaded: Set<String> = []
 	private let root: URL
 	
 	init(root: URL) { 
@@ -55,8 +56,8 @@ final class FileCache {
 			part.replacingOccurrences(of: ":", with: "_")
 		}
 		
-		return safe.reduce(root.appendingPathComponent(repoID)) { accmulated, part in
-			accmulated.appendingPathComponent(part)
+		return safe.reduce(root.appendingPathComponent(repoID)) { accumulated, part in
+			accumulated.appendingPathComponent(part)
 		}.path
 	}
 	
@@ -85,10 +86,38 @@ final class FileCache {
 		lock.unlock()
 	}
 	
+	// An simplified version of downloadedBytes, avoided the need of creating an Entry
+	func downloadedBytes(repoID: String, serverPath: String) -> (downloaded: Int64, complete: Bool)? {
+		lock.lock(); defer { lock.unlock() }
+		guard let entry = entries[repoID + "/" + serverPath] else { return nil }
+		return (entry.downloaded, entry.isComplete)
+	}
+	
 	func downloadedBytes(_ entry: Entry) -> (downloaded: Int64, complete: Bool) {
 		lock.lock(); defer { lock.unlock() }
 		guard let entry = entries[entry.key] else { return (0, false) }
 		return (entry.downloaded, entry.isComplete)
+	}
+	
+	private func directoryKey(repoID: String, serverPath: String) -> String {
+		let parts = serverPath.split(separator: "/").map(String.init)
+		return ([repoID] + parts).joined(separator: "/")
+	}
+	
+	private func markDownloadedAncestors(of entry: Entry) {
+		downloaded.insert(directoryKey(repoID: entry.repoID, serverPath: ""))
+		
+		let components = entry.serverPath.split(separator: "/").map(String.init).dropLast()
+		_ = components.reduce("") { accumulated, part in
+			let next = accumulated.isEmpty ? part : accumulated + "/" + part
+			downloaded.insert(directoryKey(repoID: entry.repoID, serverPath: next))
+			return next
+		}
+	}
+	
+	func hasCacheContent(repoID: String, serverPath: String) -> Bool {
+		lock.lock(); defer { lock.unlock() }
+		return downloaded.contains(directoryKey(repoID: repoID, serverPath: serverPath))
 	}
 	
 	func addToDownloaded(_ entry: Entry, bytes: Int64) {
@@ -97,6 +126,7 @@ final class FileCache {
 			entry.downloaded = max(entry.downloaded, bytes)
 			if entry.downloaded >= entry.size { 
 				entry.isComplete = true
+				markDownloadedAncestors(of: entry)
 			}
 		}
 		lock.unlock()

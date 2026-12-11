@@ -386,4 +386,45 @@ final class SeafFS: NSObject {
 		
 		close(ctx.fd)
 	}
+	
+	override func extendedAttributesOfItem(atPath path: Any!) throws -> [Any] {
+		[ "com.drivesea.state" ]
+	}
+
+	override func value(ofExtendedAttribute name: String!, ofItemAtPath path: String!,
+						position: off_t) throws -> Data {
+		guard name == "com.drivesea.state" else { throw NSError(posixErrorCode: ENOATTR) }
+		
+		let normalizedKey = normalizeKey(path)
+		
+		lock.lock()
+		let entry = entryCache[normalizedKey]
+		lock.unlock()
+		
+		// Root/group
+		guard let target = resolveRepository(for: normalizedKey) else {
+			return Data("todo".utf8)
+		}
+		
+		// Directories under repo
+		if entry?.type == "dir" {
+			let cacheStatus = fileCache.hasCacheContent(repoID: target.repositoryID, serverPath: target.innerPath) ? "partial" : "todo"
+			return Data(cacheStatus.utf8)
+		}
+		
+		// Files under repo/directories
+		guard let downloaded = fileCache.downloadedBytes(repoID: target.repositoryID, serverPath: target.innerPath)
+		else { return Data("todo".utf8) }
+		
+		let state = downloaded.complete
+					? "done"
+					: (downloaded.downloaded > 0 ? "downloading" : "todo")
+		return Data(state.utf8)
+	}
+	
+	override func setExtendedAttribute(_ name: String!, ofItemAtPath path: String!,
+									   value: Data!, position: off_t, options: Int32) throws {
+		if name == "com.apple.FinderInfo" { return }     // 吞掉，不报错
+		throw NSError(posixErrorCode: ENOTSUP)
+	}
 }
