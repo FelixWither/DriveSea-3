@@ -10,6 +10,8 @@
 		A90B8A9E2F840F5100BD5B6D /* SeafileFS.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90B8A9D2F840F5100BD5B6D /* SeafileFS.swift */; };
 		A90B8A9F2F8410A500BD5B6D /* macFUSE.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A90B8A992F840F4400BD5B6D /* macFUSE.framework */; };
 		A90B8AA42F842CDC00BD5B6D /* NSError+POSIX.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90B8AA32F842CDC00BD5B6D /* NSError+POSIX.swift */; };
+		A9149F1730D1A3EB00D6A85D /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9149F1630D1A3EB00D6A85D /* FinderSync.swift */; };
+		A9149F1C30D1A3EB00D6A85D /* FinderCon.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A9149F1430D1A3EB00D6A85D /* FinderCon.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A94DBB9230ADF99F001808A0 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94DBB9130ADF99F001808A0 /* SessionStore.swift */; };
 		A94DBB9430BF0880001808A0 /* FileCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94DBB9330BF0880001808A0 /* FileCache.swift */; };
 		A94DBB9630BF1700001808A0 /* FileDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94DBB9530BF1700001808A0 /* FileDownloader.swift */; };
@@ -32,14 +34,19 @@
 		A96CB0532D21A293003E72F6 /* DriveSea_3UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96CB0522D21A293003E72F6 /* DriveSea_3UITests.swift */; };
 		A96CB0552D21A293003E72F6 /* DriveSea_3UITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96CB0542D21A293003E72F6 /* DriveSea_3UITestsLaunchTests.swift */; };
 		A97F28B72D2D2B7800F40A70 /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97F28B62D2D2B7800F40A70 /* Protocols.swift */; };
-		A9923C0F2D3950800020910A /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9923C0E2D3950800020910A /* FinderSync.swift */; };
-		A9923C142D3950800020910A /* DriveSea Finder Connector.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A9923C0C2D3950800020910A /* DriveSea Finder Connector.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A9B784452D28F340000EF282 /* LoginVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B784442D28F340000EF282 /* LoginVM.swift */; };
 		A9B784482D28F39D000EF282 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = A9B784472D28F39D000EF282 /* Alamofire */; };
 		A9E068252D284EC9004342E2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A9E068242D284EC9004342E2 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A9149F1A30D1A3EB00D6A85D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A96CB0262D21A291003E72F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A9149F1330D1A3EB00D6A85D;
+			remoteInfo = FinderCon;
+		};
 		A960B2532D9F0042003F7F1C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A96CB0262D21A291003E72F6 /* Project object */;
@@ -61,13 +68,6 @@
 			remoteGlobalIDString = A96CB02D2D21A291003E72F6;
 			remoteInfo = "DriveSea 3";
 		};
-		A9923C122D3950800020910A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A96CB0262D21A291003E72F6 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A9923C0B2D3950800020910A;
-			remoteInfo = "DriveSea Finder Connector";
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -88,7 +88,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				A9923C142D3950800020910A /* DriveSea Finder Connector.appex in Embed Foundation Extensions */,
+				A9149F1C30D1A3EB00D6A85D /* FinderCon.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -100,6 +100,10 @@
 		A90B8A9D2F840F5100BD5B6D /* SeafileFS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeafileFS.swift; sourceTree = "<group>"; };
 		A90B8AA22F84111C00BD5B6D /* Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bridging-Header.h"; sourceTree = "<group>"; };
 		A90B8AA32F842CDC00BD5B6D /* NSError+POSIX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSError+POSIX.swift"; sourceTree = "<group>"; };
+		A9149F1430D1A3EB00D6A85D /* FinderCon.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderCon.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A9149F1630D1A3EB00D6A85D /* FinderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSync.swift; sourceTree = "<group>"; };
+		A9149F1830D1A3EB00D6A85D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A9149F1930D1A3EB00D6A85D /* FinderCon.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FinderCon.entitlements; sourceTree = "<group>"; };
 		A94DBB9130ADF99F001808A0 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		A94DBB9330BF0880001808A0 /* FileCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCache.swift; sourceTree = "<group>"; };
 		A94DBB9530BF1700001808A0 /* FileDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDownloader.swift; sourceTree = "<group>"; };
@@ -128,15 +132,18 @@
 		A96CB0522D21A293003E72F6 /* DriveSea_3UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveSea_3UITests.swift; sourceTree = "<group>"; };
 		A96CB0542D21A293003E72F6 /* DriveSea_3UITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveSea_3UITestsLaunchTests.swift; sourceTree = "<group>"; };
 		A97F28B62D2D2B7800F40A70 /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocols.swift; sourceTree = "<group>"; };
-		A9923C0C2D3950800020910A /* DriveSea Finder Connector.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "DriveSea Finder Connector.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A9923C0E2D3950800020910A /* FinderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSync.swift; sourceTree = "<group>"; };
-		A9923C102D3950800020910A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A9923C112D3950800020910A /* DriveSea_Finder_Connector.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DriveSea_Finder_Connector.entitlements; sourceTree = "<group>"; };
 		A9B784442D28F340000EF282 /* LoginVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginVM.swift; sourceTree = "<group>"; };
 		A9E068242D284EC9004342E2 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A9149F1130D1A3EB00D6A85D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A960B2462D9F0042003F7F1C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -167,13 +174,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A9923C092D3950800020910A /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -183,6 +183,16 @@
 				A90B8A992F840F4400BD5B6D /* macFUSE.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A9149F1530D1A3EB00D6A85D /* FinderCon */ = {
+			isa = PBXGroup;
+			children = (
+				A9149F1630D1A3EB00D6A85D /* FinderSync.swift */,
+				A9149F1830D1A3EB00D6A85D /* Info.plist */,
+				A9149F1930D1A3EB00D6A85D /* FinderCon.entitlements */,
+			);
+			path = FinderCon;
 			sourceTree = "<group>";
 		};
 		A94DBB9030ADF983001808A0 /* Remote */ = {
@@ -214,8 +224,8 @@
 				A96CB0302D21A291003E72F6 /* DriveSea 3 */,
 				A96CB0472D21A293003E72F6 /* DriveSea 3Tests */,
 				A96CB0512D21A293003E72F6 /* DriveSea 3UITests */,
-				A9923C0D2D3950800020910A /* DriveSea Finder Connector */,
 				A960B24A2D9F0042003F7F1C /* XPCService */,
+				A9149F1530D1A3EB00D6A85D /* FinderCon */,
 				A96CB02F2D21A291003E72F6 /* Products */,
 				A90B8A982F840F4400BD5B6D /* Frameworks */,
 			);
@@ -227,8 +237,8 @@
 				A96CB02E2D21A291003E72F6 /* DriveSea 3.app */,
 				A96CB0442D21A293003E72F6 /* DriveSea 3Tests.xctest */,
 				A96CB04E2D21A293003E72F6 /* DriveSea 3UITests.xctest */,
-				A9923C0C2D3950800020910A /* DriveSea Finder Connector.appex */,
 				A960B2492D9F0042003F7F1C /* XPCService.xpc */,
+				A9149F1430D1A3EB00D6A85D /* FinderCon.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -283,16 +293,6 @@
 			path = "DriveSea 3UITests";
 			sourceTree = "<group>";
 		};
-		A9923C0D2D3950800020910A /* DriveSea Finder Connector */ = {
-			isa = PBXGroup;
-			children = (
-				A9923C0E2D3950800020910A /* FinderSync.swift */,
-				A9923C102D3950800020910A /* Info.plist */,
-				A9923C112D3950800020910A /* DriveSea_Finder_Connector.entitlements */,
-			);
-			path = "DriveSea Finder Connector";
-			sourceTree = "<group>";
-		};
 		A9E068232D284EA9004342E2 /* i18n */ = {
 			isa = PBXGroup;
 			children = (
@@ -304,6 +304,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A9149F1330D1A3EB00D6A85D /* FinderCon */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A9149F1D30D1A3EB00D6A85D /* Build configuration list for PBXNativeTarget "FinderCon" */;
+			buildPhases = (
+				A9149F1030D1A3EB00D6A85D /* Sources */,
+				A9149F1130D1A3EB00D6A85D /* Frameworks */,
+				A9149F1230D1A3EB00D6A85D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FinderCon;
+			productName = FinderCon;
+			productReference = A9149F1430D1A3EB00D6A85D /* FinderCon.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A960B2482D9F0042003F7F1C /* XPCService */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A960B2592D9F0042003F7F1C /* Build configuration list for PBXNativeTarget "XPCService" */;
@@ -334,8 +351,8 @@
 			buildRules = (
 			);
 			dependencies = (
-				A9923C132D3950800020910A /* PBXTargetDependency */,
 				A960B2542D9F0042003F7F1C /* PBXTargetDependency */,
+				A9149F1B30D1A3EB00D6A85D /* PBXTargetDependency */,
 			);
 			name = "DriveSea 3";
 			packageProductDependencies = (
@@ -381,23 +398,6 @@
 			productReference = A96CB04E2D21A293003E72F6 /* DriveSea 3UITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		A9923C0B2D3950800020910A /* DriveSea Finder Connector */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A9923C182D3950800020910A /* Build configuration list for PBXNativeTarget "DriveSea Finder Connector" */;
-			buildPhases = (
-				A9923C082D3950800020910A /* Sources */,
-				A9923C092D3950800020910A /* Frameworks */,
-				A9923C0A2D3950800020910A /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = "DriveSea Finder Connector";
-			productName = "DriveSea Finder Connector";
-			productReference = A9923C0C2D3950800020910A /* DriveSea Finder Connector.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -408,6 +408,9 @@
 				LastSwiftUpdateCheck = 1520;
 				LastUpgradeCheck = 1520;
 				TargetAttributes = {
+					A9149F1330D1A3EB00D6A85D = {
+						CreatedOnToolsVersion = 15.2;
+					};
 					A960B2482D9F0042003F7F1C = {
 						CreatedOnToolsVersion = 15.2;
 					};
@@ -421,9 +424,6 @@
 					A96CB04D2D21A293003E72F6 = {
 						CreatedOnToolsVersion = 15.2;
 						TestTargetID = A96CB02D2D21A291003E72F6;
-					};
-					A9923C0B2D3950800020910A = {
-						CreatedOnToolsVersion = 15.2;
 					};
 				};
 			};
@@ -447,13 +447,20 @@
 				A96CB02D2D21A291003E72F6 /* DriveSea 3 */,
 				A96CB0432D21A293003E72F6 /* DriveSea 3Tests */,
 				A96CB04D2D21A293003E72F6 /* DriveSea 3UITests */,
-				A9923C0B2D3950800020910A /* DriveSea Finder Connector */,
 				A960B2482D9F0042003F7F1C /* XPCService */,
+				A9149F1330D1A3EB00D6A85D /* FinderCon */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A9149F1230D1A3EB00D6A85D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A960B2472D9F0042003F7F1C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -485,16 +492,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A9923C0A2D3950800020910A /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A9149F1030D1A3EB00D6A85D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9149F1730D1A3EB00D6A85D /* FinderSync.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A960B2452D9F0042003F7F1C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -545,17 +553,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A9923C082D3950800020910A /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A9923C0F2D3950800020910A /* FinderSync.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A9149F1B30D1A3EB00D6A85D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A9149F1330D1A3EB00D6A85D /* FinderCon */;
+			targetProxy = A9149F1A30D1A3EB00D6A85D /* PBXContainerItemProxy */;
+		};
 		A960B2542D9F0042003F7F1C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A960B2482D9F0042003F7F1C /* XPCService */;
@@ -571,14 +576,65 @@
 			target = A96CB02D2D21A291003E72F6 /* DriveSea 3 */;
 			targetProxy = A96CB04F2D21A293003E72F6 /* PBXContainerItemProxy */;
 		};
-		A9923C132D3950800020910A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A9923C0B2D3950800020910A /* DriveSea Finder Connector */;
-			targetProxy = A9923C122D3950800020910A /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		A9149F1E30D1A3EB00D6A85D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FinderCon/FinderCon.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BX9QJ67C68;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FinderCon/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderCon;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.felixwither.DriveSea-3.FinderCon";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A9149F1F30D1A3EB00D6A85D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FinderCon/FinderCon.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BX9QJ67C68;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FinderCon/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderCon;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.felixwither.DriveSea-3.FinderCon";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		A960B2572D9F0042003F7F1C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -881,65 +937,18 @@
 			};
 			name = Release;
 		};
-		A9923C162D3950800020910A /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "DriveSea Finder Connector/DriveSea_Finder_Connector.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = BX9QJ67C68;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "DriveSea Finder Connector/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DriveSea Finder Connector";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.felixwither.DriveSea-3.DriveSea-Finder-Connector";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		A9923C172D3950800020910A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = "DriveSea Finder Connector/DriveSea_Finder_Connector.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = BX9QJ67C68;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "DriveSea Finder Connector/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "DriveSea Finder Connector";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.felixwither.DriveSea-3.DriveSea-Finder-Connector";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A9149F1D30D1A3EB00D6A85D /* Build configuration list for PBXNativeTarget "FinderCon" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A9149F1E30D1A3EB00D6A85D /* Debug */,
+				A9149F1F30D1A3EB00D6A85D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A960B2592D9F0042003F7F1C /* Build configuration list for PBXNativeTarget "XPCService" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -981,15 +990,6 @@
 			buildConfigurations = (
 				A96CB05F2D21A293003E72F6 /* Debug */,
 				A96CB0602D21A293003E72F6 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A9923C182D3950800020910A /* Build configuration list for PBXNativeTarget "DriveSea Finder Connector" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A9923C162D3950800020910A /* Debug */,
-				A9923C172D3950800020910A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

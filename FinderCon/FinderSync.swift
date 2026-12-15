@@ -1,8 +1,8 @@
 //
 //  FinderSync.swift
-//  DriveSea Finder Connector
+//  FinderCon
 //
-//  Created by FelixWither on 2025/1/16.
+//  Created by FelixWither on 2026/12/16.
 //
 
 import Cocoa
@@ -10,7 +10,7 @@ import FinderSync
 
 class FinderSync: FIFinderSync {
 
-    var myFolderURL = URL(fileURLWithPath: "/Volumes/RamDisk/DriveseaCache")
+    var myFolderURL = URL(fileURLWithPath: "/Volumes/RamDisk/DriveSea")
     
     override init() {
         super.init()
