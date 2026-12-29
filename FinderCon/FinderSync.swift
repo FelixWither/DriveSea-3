@@ -41,11 +41,26 @@ class FinderSync: FIFinderSync {
     
     override func requestBadgeIdentifier(for url: URL) {
         NSLog("requestBadgeIdentifierForURL: %@", url.path as NSString)
-        
-        // For demonstration purposes, this picks one of our two badges, or no badge at all, based on the filename.
-        let whichBadge = abs(url.path.hash) % 3
-        let badgeIdentifier = ["", "One", "Two"][whichBadge]
-        FIFinderSyncController.default().setBadgeIdentifier(badgeIdentifier, for: url)
+		
+		// getxattr is a C style func, first 2 params are not explained here
+		// from param 3, it asks for address to write (value), size to write,
+		// offset of attribute to start copying from, and an option
+		
+		let name = "com.drivesea.state"
+		let size = getxattr(url.path, name, nil, 0, 0, 0)
+		guard size > 0 else { return }
+		
+		// If these params are nil and 0s, then it tells you how much
+		// space you will need to copy this, like above
+		
+		var buffer = [UInt8](repeating: 0, count: size)
+		let result = getxattr(url.path, name, &buffer, buffer.count, 0, 0)
+		guard result > 0 else { return }
+		
+		// Create buffer and copy into it
+		
+		let state = String(bytes: buffer.prefix(result), encoding: .utf8) ?? "todo"
+		FIFinderSyncController.default().setBadgeIdentifier(state, for: url)
     }
     
     // MARK: - Menu and toolbar item support
